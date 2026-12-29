@@ -1,0 +1,681 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,lmodern,booktabs,longtable,graphicx,tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[section]{placeins}
+\usetikzlibrary{arrows.meta,decorations.pathmorphing,calc,patterns,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Electric and magnetic sectors do not bind},pdfauthor={Yitzchak Shmalo}}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{ex}[thm]{Example}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\ket}[1]{|#1\rangle}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\re}{Re}
+
+\makeatletter
+\def\@settitle{\begin{center}\LARGE\bfseries\@title\end{center}}
+\makeatother
+\title{Electric and magnetic sectors do not bind}
+\author[]{Yitzchak Shmalo}
+\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership). Email: \texttt{yitzchak.shmalo@mail.huji.ac.il}}
+\subjclass[2020]{Primary 82B10, 81T25; Secondary 82B20, 81P73}
+\keywords{toric code, lattice gauge theory, order and disorder operators, correlation inequalities, bound states, CSS codes}
+
+\pagestyle{plain}
+\begin{document}
+
+\begin{abstract}
+Take any Hamiltonian on $\Z_N$ spins built from products of shift operators and products of clock operators, all with coefficients of the ferromagnetic sign. We prove that the imaginary-time propagator of an operator with an electric part and a magnetic part is bounded, entry by entry, by the product of the electric and the magnetic propagators, at every temperature and every coupling. It follows that when symmetries of the model define electric and magnetic sectors, the lowest energy of the sector which carries both, measured from the neutral sector, is at least the sum of the lowest energies of the two single sectors. Examples are $XZ$ spin models and the toric code in fields along $x$ and $z$ which are switched off on suitable walls. With a field along $y$ the inequality fails.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+In the toric code an electric charge $e$ lives on a vertex and a magnetic flux $m$ on a plaquette~\cite{Kit03}. A magnetic field makes both move and interact. Do a charge and a flux form a bound state? Moving one around the other changes the sign of the wave function, so the question is not settled by looking at the potential between them.
+
+The answer depends on the direction of the field. For a field along $\sigma^y$, Vidal, Thomale, Schmidt and Dusuel found bound states, among them fermionic ones~\cite{VTSD09}. We show that for fields along $\sigma^x$ and $\sigma^z$ only, the correlator of a charge and a flux together is at most the product of the correlators of each alone (Theorem~\ref{thm:main}; the three operators compared are drawn in Figure~\ref{fig:three}). When symmetries of the model separate the sectors, this becomes an inequality between their ground energies: the sector with both never lies below the sum of the two single sectors (Theorem~\ref{thm:sectors}).
+
+\subsection{What was known}
+Correlation inequalities for ferromagnets go back to Griffiths~\cite{Gri67}, who showed that pair correlations of Ising ferromagnets are non-negative and monotone in the couplings. Kelly and Sherman~\cite{KS68} extended this to arbitrary products of spins, and Ginibre~\cite{Gin70} to a general setting which contains plane rotators and clock spins. Messager, Miracle-Sol\'e and Pfister~\cite{MMP78} proved that a rotator ferromagnet with phases on its couplings has correlations bounded by those without. Order and disorder operators for gauge systems are those of Fradkin and Susskind~\cite{FS78}. On the side of the spectrum, Vidal, Thomale, Schmidt and Dusuel~\cite{VTSD09} computed bound states in a field along $y$, and Barata and Nill~\cite{BN98} constructed dyonic states of $\Z_N$ Higgs models. Simon showed for spinless Bose systems that a magnetic field cannot lower the ground energy~\cite{Sim76}; in our setting a flux acts on the charges as such a field. What we add is the reading of these inequalities for flux twists on a slab: it compares a charge--flux pair with its parts, at all couplings. Correlation inequalities have ruled out bound states before: Spencer showed with them that the $\varphi^4$ model in two dimensions has no even bound states~\cite{Spe74}. There the two particles are of one kind; here one is electric and one magnetic, and the inequality is another one. 
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.62]
+\begin{scope}
+\draw[step=1,black!20] (0,0) grid (4,4);
+\draw[very thick] (0,2) -- (2,2);
+\fill (2,2) circle (5pt);
+\node at (2,-0.8) {$Z^a$: charge $e$};
+\end{scope}
+\begin{scope}[xshift=5.6cm]
+\draw[step=1,black!20] (0,0) grid (4,4);
+\draw[very thick,dashed] (0,1.5) -- (2.5,1.5) -- (2.5,2.5);
+\node[draw,fill=white,inner sep=2.6pt] at (2.5,2.5) {};
+\node at (2,-0.8) {$X^b$: flux $m$};
+\end{scope}
+\begin{scope}[xshift=11.2cm]
+\draw[step=1,black!20] (0,0) grid (4,4);
+\draw[very thick] (0,2) -- (2,2);
+\draw[very thick,dashed] (0,1.5) -- (2.5,1.5) -- (2.5,2.5);
+\fill (2,2) circle (5pt);
+\node[draw,fill=white,inner sep=2.6pt] at (2.5,2.5) {};
+\node at (2,-0.8) {$Z^aX^b$: both};
+\end{scope}
+\end{tikzpicture}
+\caption{The three operators which the theorem compares. A string of $\sigma^z$ creates a charge at its end, a dual string of $\sigma^x$ a flux, and their product the two together.}\label{fig:three}
+\end{figure}
+
+\subsection{The statement in words}
+Let $G(O;\tau)$ be the correlator of an operator $O$ with its adjoint after imaginary time $\tau$. It is a mixture of exponentials $e^{-\tau E}$, where $E$ runs over the energies reached by $O$, the ground state included. The first theorem says
+\[
+G(Z^aX^b;\tau)\le G(Z^a;\tau)\,G(X^b;\tau),
+\]
+where $Z^a$ is any product of clock operators (electric) and $X^b$ any product of shift operators (magnetic). If $Z^a$ and $X^b$ have vanishing ground-state expectation, the lowest energy reached by the product is therefore at least the sum of the lowest energies reached by the factors. If one of the two has a nonzero expectation, the pair is bounded by the other factor alone; if both do, the inequality gives no lower bound on energies. In the toric code with both fields a string with two ends in a finite region has a nonzero expectation; this is why the spectral statement is made for symmetry sectors. Two charges compare the other way: for $N=2$ and $N=3$ they never cost more together than apart (Proposition~\ref{prop:same}).
+
+\subsection{Why it is true}
+Act with $X^b$ before and after the evolution. This does nothing to the spins at the end, but it changes the Hamiltonian in between: every clock term which does not commute with $X^b$ gets a phase. So a flux is a twist of couplings on a slab of space-time (Figure~\ref{fig:slab}). Twisting couplings of a ferromagnet cannot increase a correlation, and the electric correlator is such a correlation. That last fact belongs to the family of inequalities of Griffiths~\cite{Gri67}, Kelly and Sherman~\cite{KS68} and Ginibre~\cite{Gin70}; for plane rotators with phases it is due to Messager, Miracle-Sol\'e and Pfister~\cite{MMP78}. We give a proof of the form we need, a dozen lines long.
+
+\subsection{What the theorem does not say}
+It compares an electric and a magnetic part. Two charges may attract each other and bind, and so may two fluxes~\cite{VTSD09}. It compares the lowest energies of whole sectors, over all total momenta together: a charge--flux bound state with nonzero total momentum, below the two-particle continuum at that momentum but above the sum of the two lowest energies, is not excluded. It concerns imaginary time and gives nothing about real-time scattering. It needs one sign of all couplings in a suitable basis.
+
+\section{Setting and result}\label{sec:setting}
+
+\phantomsection\label{nt:set}Let $\Lambda$ be a finite set and $N\ge2$. On $(\mathbb C^N)^{\otimes\Lambda}$ \phantomsection\label{nt:clock}let $Z_i$ be the clock operator and $X_i$ the shift of site $i$, so that $Z_iX_i=\omega X_iZ_i$ with $\omega=e^{2\pi i/N}$. \phantomsection\label{nt:xu}For $u\in\Z_N^\Lambda$ put $X^u=\prod_iX_i^{u_i}$ and $Z^u=\prod_iZ_i^{u_i}$. We study
+\begin{equation}\label{eq:H}
+H=-\sum_{u\in U}J_u\big(X^u+X^{-u}\big)-\sum_{v\in V}K_v\big(Z^v+Z^{-v}\big),\qquad J_u,K_v\ge0,
+\end{equation}
+with arbitrary finite sets $U,V\subset\Z_N^\Lambda$. For $N=2$ the matrices are $X=\sigma^x$, $Z=\sigma^z$. For $\beta>0$, $0\le\tau\le\beta$ and any operator $O$ let
+\begin{equation}\label{eq:G}
+G_\beta(O;\tau)=\frac{\Tr\big(e^{-(\beta-\tau)H}\,O^*\,e^{-\tau H}\,O\big)}{\Tr e^{-\beta H}}.
+\end{equation}
+\phantomsection\label{nt:gs}As $\beta\to\infty$ this tends to $G(O;\tau)=\langle O\Omega,e^{-\tau(H-E_0)}O\Omega\rangle$ if the ground state $\Omega$ is unique, with $E_0$ its energy. For two operators put $G_\beta(O,P;\tau)=\Tr\big(e^{-(\beta-\tau)H}O^*e^{-\tau H}P\big)/\Tr e^{-\beta H}$.
+
+\begin{thm}\label{thm:main}
+For all $a,b\in\Z_N^\Lambda$, all $\beta>0$ and all $\tau\in[0,\beta]$,
+\begin{equation}\label{eq:main}
+G_\beta(Z^aX^b;\tau)\le G_\beta(Z^a;\tau)\,G_\beta(X^b;\tau).
+\end{equation}
+\end{thm}
+
+No relation between the sets $U$ and $V$ is assumed: the terms of~\eqref{eq:H} need not commute, and there may be no code and no gauge symmetry. Geometry and dimension play no role.
+
+\begin{ex}[one qubit]\label{ex:qubit}
+Let $H=-J\sigma^x-K\sigma^z$, $\tan\theta=J/K$, and $\rho=e^{-2\tau\sqrt{J^2+K^2}}$. Then $G(\sigma^z;\tau)=c^2+s^2\rho$ and $G(\sigma^x;\tau)=s^2+c^2\rho$ with $c=\cos\theta$, $s=\sin\theta$, while $\sigma^z\sigma^x$ carries the ground state to the excited state, so $G(\sigma^z\sigma^x;\tau)=\rho$. The difference of the two sides of~\eqref{eq:main} is
+\[
+(c^2+s^2\rho)(s^2+c^2\rho)-\rho=c^2s^2(1-\rho)^2\ge0 .
+\]
+Figure~\ref{fig:qubit} shows the three functions.
+\end{ex}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.72\textwidth,height=5.2cm,xlabel={$\tau$},ylabel={correlator},ymode=log,domain=0:3,samples=60,legend pos=south west,legend style={font=\footnotesize}]
+\addplot[thick] {(0.5+0.5*exp(-2.828*x))*(0.5+0.5*exp(-2.828*x))};
+\addlegendentry{$G(\sigma^z)\,G(\sigma^x)$}
+\addplot[thick,dashed] {exp(-2.828*x)};
+\addlegendentry{$G(\sigma^z\sigma^x)$}
+\end{axis}
+\end{tikzpicture}
+\caption{Example~\ref{ex:qubit} with $J=K=1$. The pair decays at the full gap; each factor alone keeps a constant, its overlap with the ground state.}\label{fig:qubit}
+\end{figure}
+
+\section{Proof}\label{sec:proof}
+
+The proof has three steps: the flux operator becomes a change of the Hamiltonian, the traces become partition functions of a ferromagnet, and a lemma on ferromagnets compares the two.
+
+Figure~\ref{fig:chain} shows the order of the steps.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners,align=center,font=\footnotesize,minimum height=1cm,minimum width=2.7cm},>=Latex]
+\node[box] (a) at (0,0) {flux operator\\ $X^b$};
+\node[box] (b) at (3.6,0) {twisted\\ Hamiltonian $H_b$};
+\node[box] (c) at (7.2,0) {phases on a slab\\ of a ferromagnet};
+\node[box] (d) at (10.8,0) {phases cannot\\ raise $\langle e^{i\chi}\rangle$};
+\draw[->] (a) -- (b); \draw[->] (b) -- (c); \draw[->] (c) -- (d);
+\end{tikzpicture}
+\caption{The proof.}\label{fig:chain}
+\end{figure}
+
+\subsection{A flux is a twist}
+Put $H_b=X^{-b}HX^b$. Since $X^{-b}Z^vX^b=\omega^{v\cdot b}Z^v$,
+\[
+H_b=-\sum_{u}J_u\big(X^u+X^{-u}\big)-\sum_{v}K_v\big(\omega^{v\cdot b}Z^v+\omega^{-v\cdot b}Z^{-v}\big).
+\]
+In $(Z^aX^b)^*e^{-\tau H}Z^aX^b$ the phases from commuting $X^{\pm b}$ past $Z^{\pm a}$ cancel, and the \phantomsection\label{nt:zb}expression equals $Z^{-a}e^{-\tau H_b}Z^a$. Hence, with
+\[
+\mathsf Z_b=\Tr\big(e^{-(\beta-\tau)H}e^{-\tau H_b}\big),\qquad \mathsf W_b=\Tr\big(e^{-(\beta-\tau)H}Z^{-a}e^{-\tau H_b}Z^a\big),
+\]
+we have $G_\beta(Z^aX^b)=\mathsf W_b/\mathsf Z_0$, $G_\beta(Z^a)=\mathsf W_0/\mathsf Z_0$, $G_\beta(X^b)=\mathsf Z_b/\mathsf Z_0$, and~\eqref{eq:main} is the statement
+\begin{equation}\label{eq:ratio}
+\frac{\mathsf W_b}{\mathsf Z_b}\le\frac{\mathsf W_0}{\mathsf Z_0}.
+\end{equation}
+
+\subsection{The space-time ferromagnet}
+\phantomsection\label{nt:slices}Cut $[0,\beta]$ into $M$ slices of length $\delta=\beta/M$, with $\tau=\ell\delta$, and replace each exponential in a slice by a product over the terms of $H$. In the eigenbasis $\ket s$, $s\in\Z_N^\Lambda$, of the clock operators, the factor of a clock term is the number $\exp\big(2\delta K_v\cos\frac{2\pi}{N}v\cdot s\big)$, with $v\cdot s$ replaced by $v\cdot s+v\cdot b$ in the slab $[0,\tau]$ for $\mathsf Z_b,\mathsf W_b$. For a shift term use
+\[
+\sum_{n\in\Z_N}w(n)\,X^{nu},\qquad w(n)=\exp\Big(L\big(\cos\tfrac{2\pi n}{N}-1\big)\Big),
+\]
+with $L$ chosen so that $w(1)=\delta J_u$ (for $N=2$, $w(1)=2\delta J_u$). Since $\cos(2\pi n/N)<\cos(2\pi/N)$ for $n\ne0,\pm1$, this is $1+\delta J_u(X^u+X^{-u})+o(\delta)$, so the products converge to the exponentials. The variables are now the initial configuration $s_0$ and one $n_{u,t}\in\Z_N$ for every shift term and slice; the configuration in slice $t$ is $s_t=s_0+\sum_{t'\le t}\sum_un_{u,t'}u$. Each factor is $\exp(c\cos\chi)$ with $c\ge0$ and $\chi$ a character of the group of variables, up to a constant. The condition $s_M=s_0$ is the limit $h\to\infty$ of the factors $\exp\big(h\cos\frac{2\pi}{N}(s_M-s_0)_i\big)$. So
+\begin{equation}\label{eq:ferro}
+\mathsf Z_b=\lim\,C\sum_{\theta}\exp\Big(\sum_\alpha c_\alpha\cos\big(\chi_\alpha(\theta)+\beta_\alpha\big)\Big),\qquad c_\alpha\ge0,
+\end{equation}
+where $C>0$ does not depend on $b$, and $\beta_\alpha=2\pi v\cdot b/N$ for the clock terms in the slab and $\beta_\alpha=0$ otherwise. Here $\tau/\beta$ is rational and $M$ a multiple of its denominator; other $\tau$ follow by continuity. The insertion $Z^a$ at time $0$ and $Z^{-a}$ at time $\tau$ multiplies the summand by $e^{i\chi}$, where $\chi=\frac{2\pi}{N}a\cdot(s_0-s_\ell)$ is again a character.
+
+Figure~\ref{fig:slices} shows the variables.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.8]
+\foreach \y in {0,1,2,3,4} {\draw[black!30] (-0.3,\y) -- (6.3,\y);}
+\foreach \x in {0,1,...,6} {\fill (\x,0) circle (2.2pt);}
+\foreach \x in {0.5,1.5,...,5.5} \foreach \y in {0.5,1.5,2.5,3.5} {\node[draw,inner sep=1.6pt,fill=white] at (\x,\y) {};}
+\node[right] at (6.5,0) {$s_0$: the configuration at time $0$};
+\node[right] at (6.5,1.5) {$n_{u,t}$: how often};
+\node[right] at (6.5,1.0) {shift $u$ acted in slice $t$};
+\node[right] at (6.5,3) {$s_t=s_0+\sum n\,u$};
+\draw[-Latex] (-0.7,0) -- (-0.7,4.2) node[above] {$t$};
+\end{tikzpicture}
+\caption{The independent variables of the space-time representation: one row of spins and one variable for each shift term in each slice. Every Boltzmann factor is an exponential of the cosine of a linear combination of them.}\label{fig:slices}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.95]
+\draw[-Latex] (0,0) -- (0,4.2) node[left] {time};
+\draw[-Latex] (0,0) -- (7.4,0) node[below] {space};
+\fill[black!13] (2.6,0.9) rectangle (4.9,3.1);
+\draw[black!45,dashed] (0,0.9) -- (7,0.9) node[right,black] {$0$};
+\draw[black!45,dashed] (0,3.1) -- (7,3.1) node[right,black] {$\tau$};
+\node at (3.75,2.2) {twisted};
+\node at (3.75,1.75) {couplings};
+\fill (1.6,0.9) circle (3pt) node[below] {$Z^a$};
+\fill (1.6,3.1) circle (3pt) node[above] {$Z^{-a}$};
+\node at (6,2) {untwisted};
+\node at (3.75,0.45) {support of $b$};
+\end{tikzpicture}
+\caption{The representation behind~\eqref{eq:ratio}. The flux pair $X^{-b},X^b$ changes the couplings in a slab; the charge operators are two point insertions. A closed electric line linking the slab's edge picks up the mutual phase of charge and flux.}\label{fig:slab}
+\end{figure}
+
+\subsection{Twisting cannot increase a correlation}
+
+\begin{lem}\label{lem:twist}
+Let $G=\Z_N^n$, let $\chi,\chi_\alpha$ be characters written as angles, $c_\alpha\ge0$, $\beta_\alpha\in\mathbb R$, and let $\langle\cdot\rangle_\beta$ be the expectation with weight $\exp(\sum_\alpha c_\alpha\cos(\chi_\alpha+\beta_\alpha))$. Then $\big|\langle e^{i\chi}\rangle_\beta\big|\le\langle\cos\chi\rangle_0$.
+\end{lem}
+
+\begin{proof}
+First let $\theta$ run over the torus $\T^n$. \phantomsection\label{nt:dup}It suffices to show for every $\psi$ that
+\[
+I=\iint\big(\cos\chi(\theta)-\cos(\chi(\theta')+\psi)\big)\,e^{\sum c_\alpha[\cos\chi_\alpha(\theta)+\cos(\chi_\alpha(\theta')+\beta_\alpha)]}\,d\theta\,d\theta'\ge0 .
+\]
+The map $(x,y)\mapsto(\theta,\theta')=(x+y,x-y)$ of $\T^{2n}$ onto itself preserves the uniform measure (Figure~\ref{fig:double}). The sum formulas give
+\[
+\cos\chi(x+y)-\cos(\chi(x-y)+\psi)=-2\sin\big(\chi(x)+\tfrac\psi2\big)\sin\big(\chi(y)-\tfrac\psi2\big),
+\]
+and the exponent becomes $\sum_\alpha2c_\alpha\cos(\chi_\alpha(x)+\frac{\beta_\alpha}2)\cos(\chi_\alpha(y)-\frac{\beta_\alpha}2)$. Expand the exponential. Every term has a non-negative coefficient and factorises into an integral over $x$ times an integral over $y$:
+\[
+-2\int\sin\big(\chi(x)+\tfrac\psi2\big)\prod\cos\big(\chi_\alpha(x)+\tfrac{\beta_\alpha}2\big)dx\ \int\sin\big(\chi(y)-\tfrac\psi2\big)\prod\cos\big(\chi_\alpha(y)-\tfrac{\beta_\alpha}2\big)dy .
+\]
+Replacing $y$ by $-y$ shows that the second integral is minus the first. So each term is twice a square, and $I\ge0$.
+
+For $\Z_N^n$ add to both copies the untwisted terms $\kappa\cos(N\theta_j)$ for all $j$. As $\kappa\to\infty$ the measures concentrate on the points of $\Z_N^n\subset\T^n$, with equal weights, and the inequality passes to the limit.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.85]
+\begin{scope}
+\draw (0,0) rectangle (3,3);
+\node[below] at (1.5,0) {$\theta$};
+\node[left] at (0,1.5) {$\theta'$};
+\foreach \x in {0.5,1,...,2.5} {\draw[black!25] (\x,0) -- (\x,3); \draw[black!25] (0,\x) -- (3,\x);}
+\node at (1.5,-0.9) {two copies};
+\end{scope}
+\node at (4.2,1.5) {\Large$\Rightarrow$};
+\begin{scope}[xshift=5.6cm]
+\draw (0,0) rectangle (3,3);
+\node[below] at (1.5,0) {$x=\frac{\theta+\theta'}2$};
+\foreach \c in {-2.5,-2,...,2.5} {\begin{scope}\clip (0,0) rectangle (3,3); \draw[black!25] (\c,0) -- ++(3,3); \draw[black!25] (\c,3) -- ++(3,-3);\end{scope}}
+\node at (1.5,-1.3) {the weight factorises term by term};
+\end{scope}
+\end{tikzpicture}
+\caption{The change of variables of Lemma~\ref{lem:twist}. In the new variables each term of the expansion is a product of one integral with its own mirror image.}\label{fig:double}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Lemma~\ref{lem:twist} to~\eqref{eq:ferro} at finite $M$ and $h$: it gives $|\langle e^{i\chi}\rangle_\beta|\le\langle\cos\chi\rangle_0$. Both $\mathsf Z_b$ and $\mathsf Z_0$ are positive at finite $M$ and $h$, and the limit $h\to\infty$ is taken with all other weights fixed. Passing to the limits yields $|\mathsf W_b/\mathsf Z_b|\le\mathsf W_0/\mathsf Z_0$, which is~\eqref{eq:ratio}. Here $\mathsf Z_b>0$ because it is the trace of a product of two positive definite operators.
+\end{proof}
+
+\section{Consequences}\label{sec:consequences}
+
+\subsection{Entry by entry}
+
+The same argument compares different strings at the two ends.
+
+\begin{thm}\label{thm:entry}
+For all $a,a',b,b'\in\Z_N^\Lambda$, all $\beta>0$ and all $\tau\in[0,\beta]$,
+\[
+\big|G_\beta(Z^aX^b,Z^{a'}X^{b'};\tau)\big|\le G_\beta(Z^a,Z^{a'};\tau)\,G_\beta(X^b,X^{b'};\tau),
+\]
+and both factors on the right are non-negative.
+\end{thm}
+
+\begin{proof}
+In the representation~\eqref{eq:ferro} the shifts $X^{b'}$ at time $0$ and $X^{-b}$ at time $\tau$ give two changes. The clock terms in the slab get the phases $\frac{2\pi}N v\cdot b$, and the factors which close the trace become $\exp\big(h\cos\frac{2\pi}N(s_M-s_0+b'-b)_i\big)$, so they get phases too. The sum without insertions is $\Tr\big(e^{-(\beta-\tau)H}X^{-b}e^{-\tau H}X^{b'}\big)\ge0$. The clock operators are two insertions whose product is a character, up to a constant phase. Lemma~\ref{lem:twist}, applied with all these phases, bounds its expectation in modulus by the expectation without phases, which is $G_\beta(Z^a,Z^{a'};\tau)$. The second factor is the sum without insertions, divided by $\Tr e^{-\beta H}$, and the first is non-negative by Lemma~\ref{lem:twist} with all phases zero.
+\end{proof}
+
+In words: the propagator of the pair, as a matrix indexed by strings, is dominated by the propagator of two independent particles. For a charge the flux is a magnetic field, and this is the diamagnetic inequality, here for a many-body system in which charges and fluxes are not conserved. Figure~\ref{fig:entry} shows the two sides.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.8]
+\foreach \s in {0,8.2} {
+\begin{scope}[xshift=\s cm]
+\draw[->] (0,0) -- (6,0) node[below] {\footnotesize space};
+\draw[->] (0,0) -- (0,4.2) node[left] {\footnotesize time};
+\draw[black!45,dashed] (0,0.5) -- (5.8,0.5);
+\draw[black!45,dashed] (0,3.5) -- (5.8,3.5);
+\draw[thick] (1.2,0.5) .. controls (2.0,1.4) and (0.8,2.4) .. (2.4,3.5);
+\draw[thick,dashed] (4.4,0.5) .. controls (3.2,1.6) and (4.8,2.6) .. (3.4,3.5);
+\fill (1.2,0.5) circle (3pt); \fill (2.4,3.5) circle (3pt);
+\node[draw,fill=white,inner sep=2.2pt] at (4.4,0.5) {}; \node[draw,fill=white,inner sep=2.2pt] at (3.4,3.5) {};
+\node[below] at (1.2,0.45) {\footnotesize$a'$}; \node[above] at (2.4,3.55) {\footnotesize$a$};
+\node[below] at (4.4,0.45) {\footnotesize$b'$}; \node[above] at (3.4,3.55) {\footnotesize$b$};
+\end{scope}}
+\node at (7.1,2) {$\le$};
+\node at (3,-0.9) {\footnotesize charge and flux together};
+\node at (11.2,-0.9) {\footnotesize each in its own copy};
+\end{tikzpicture}
+\caption{Theorem~\ref{thm:entry} as a picture of histories. On the left the two lines feel each other through signs and phases; on the right the two propagators are computed separately and multiplied.}\label{fig:entry}
+\end{figure}
+
+\subsection{Sectors}
+
+\phantomsection\label{nt:pq}Let $P\subset\Z_N^\Lambda$ be a subgroup with $p\cdot v=0$ for all $p\in P$, $v\in V$, and $Q$ a subgroup with $q\cdot u=0$ for all $q\in Q$, $u\in U$, and suppose $p\cdot q=0$. Then the operators $X^p$ and $Z^q$ commute with $H$ and with each other. \phantomsection\label{nt:emu}Let $E(\alpha,\mu)$ be the lowest eigenvalue of $H$ on the joint eigenspace $X^p=\alpha(p)$, $Z^q=\mu(q)$, where $\alpha$ and $\mu$ are characters of $P$ and $Q$, and write $1$ for the trivial character. \phantomsection\label{nt:lab}We call $\alpha$ the electric and $\mu$ the magnetic label: $Z^a$ changes $\alpha$ only and $X^b$ changes $\mu$ only.
+
+\begin{thm}\label{thm:sectors}
+For all characters $\alpha$ of $P$ and $\mu$ of $Q$,
+\begin{equation}\label{eq:sectors}
+E(\alpha,\mu)+E(1,1)\ge E(\alpha,1)+E(1,\mu).
+\end{equation}
+\end{thm}
+
+\begin{proof}
+Suppose first that $H$ has a unique ground state $\Omega$. Its off-diagonal elements in the clock basis are non-positive, so $\Omega\ge0$ there. Since $X^p$ permutes the basis, $\langle\Omega,X^p\Omega\rangle\ge0$, and Lemma~\ref{lem:twist} with $\beta=0$ gives $\langle\Omega,Z^q\Omega\rangle\ge0$. Both are eigenvalues of modulus one, hence equal $1$, and $\Omega$ lies in the sector $(1,1)$.
+
+\phantomsection\label{nt:ab}Let $A$ be the set of $a$ for which $Z^a$ maps the electric label $1$ to $\alpha$, and $B$ the corresponding set for $X^b$ and $\mu$; a character of a subgroup extends to the whole group, so neither is empty. Add~\eqref{eq:main}, at $\beta=\infty$, over $a\in A$ and $b\in B$. Since $Z^a\Omega$ lies in the sector $(\alpha,1)$ and $X^b\Omega$ in $(1,\mu)$, the right side is at most $|A|\,|B|\,e^{-\tau(E(\alpha,1)+E(1,\mu)-2E(1,1))}$. Let $\Psi$ be a lowest state of $(\alpha,\mu)$. The vectors $Z^aX^b\Omega$ with all $a,b$ span the space, and only those with $a\in A$, $b\in B$ lie in the sector of $\Psi$. So one of these has a nonzero component along $\Psi$, and the left side is at least $c\,e^{-\tau(E(\alpha,\mu)-E(1,1))}$ with $c>0$. Let $\tau\to\infty$.
+
+\phantomsection\label{nt:add}In general, add to $H$ the terms $-\varepsilon(X^u+X^{-u})$ for all $u$ with $q\cdot u=0$ $(q\in Q)$, $-\varepsilon(Z^v+Z^{-v})$ for all $v$ with $p\cdot v=0$ $(p\in P)$, and $-\Gamma(Z^q+Z^{-q})$ for all $q\in Q$. All have the form~\eqref{eq:H} and respect the symmetries. The last terms are constant on each sector and cancel in~\eqref{eq:sectors}. The added shifts connect any two clock states with the same values of $q\cdot s$, and for large $\Gamma$ the lowest energy lies where all these values vanish. So the ground state is unique. Let $\varepsilon\to0$.
+\end{proof}
+
+Figure~\ref{fig:levels} shows the statement. It holds in every finite volume and at every coupling. It also survives the infinite-volume limit, whenever the three differences $E(\alpha,\mu)-E(1,1)$, $E(\alpha,1)-E(1,1)$ and $E(1,\mu)-E(1,1)$ have limits.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.9]
+\draw[-Latex] (0,0) -- (0,4.6) node[left] {energy};
+\draw[thick] (0.6,0.4) -- (1.9,0.4) node[midway,below] {\footnotesize$(1,1)$};
+\draw[thick] (2.5,1.4) -- (3.8,1.4) node[midway,below] {\footnotesize$(\alpha,1)$};
+\draw[thick] (4.4,1.9) -- (5.7,1.9) node[midway,below] {\footnotesize$(1,\mu)$};
+\draw[thick] (6.3,3.5) -- (7.6,3.5) node[midway,above] {\footnotesize$(\alpha,\mu)$};
+\draw[dashed] (6.3,2.9) -- (7.6,2.9);
+\node[right] at (7.8,2.9) {\footnotesize sum of the two};
+\node[right] at (7.8,2.4) {\footnotesize single sectors};
+\end{tikzpicture}
+\caption{Theorem~\ref{thm:sectors}: the lowest level of the sector with both labels lies on or above the dashed line, which is $E(\alpha,1)+E(1,\mu)-E(1,1)$.}\label{fig:levels}
+\end{figure}
+
+\begin{ex}[walls in the toric code]\label{ex:walls}
+Take the toric code on a torus in fields along $x$ and $z$. Choose a closed curve on the dual lattice around a disc and switch off the $z$ field on the links which it crosses, and a closed curve on the lattice and switch off the $x$ field on its links. The product of $\sigma^x$ over the first set and the product of $\sigma^z$ over the second commute with $H$: they count the parity of charges inside the first curve and of fluxes inside the second. Theorem~\ref{thm:sectors} says that enclosing an odd charge and an odd flux costs at least the sum of the two costs, for every value of the remaining fields (Figure~\ref{fig:walls}).
+\end{ex}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.8]
+\draw[step=1,black!25] (0,0) grid (8,6);
+\draw[very thick] (2,1) rectangle (6,5);
+\draw[very thick,dashed] (1.5,0.5) rectangle (6.5,5.5);
+\fill (4,3) circle (4pt) node[below] {\footnotesize$e$};
+\node[draw,fill=white,inner sep=2.8pt] at (3.5,2.5) {}; \node[below] at (3.5,2.3) {\footnotesize$m$};
+\fill (7,2) circle (4pt) node[below] {\footnotesize$e$};
+\node[draw,fill=white,inner sep=2.8pt] at (7.5,3.5) {}; \node[below] at (7.5,3.3) {\footnotesize$m$};
+\node[right] at (8.4,4.6) {\footnotesize no $x$ field on the};
+\node[right] at (8.4,4.1) {\footnotesize links of the solid line};
+\node[right] at (8.4,2.6) {\footnotesize no $z$ field on the links};
+\node[right] at (8.4,2.1) {\footnotesize crossed by the dashed line};
+\end{tikzpicture}
+\caption{The walls of Example~\ref{ex:walls}. No charge can cross the dashed wall and no flux the solid one, so the parities inside are conserved; partners of the enclosed excitations stay outside.}\label{fig:walls}
+\end{figure}
+
+\begin{ex}[the $XZ$ model]\label{ex:xz}
+On a graph with an even number of vertices let $H=-\sum_{ij}\big(J_{ij}\sigma^x_i\sigma^x_j+K_{ij}\sigma^z_i\sigma^z_j\big)$ with $J_{ij},K_{ij}\ge0$. The parities $\prod_i\sigma^x_i$ and $\prod_i\sigma^z_i$ commute, and with $E_{\pm\pm}$ the lowest energies of the four joint sectors,
+\[
+E_{--}+E_{++}\ge E_{-+}+E_{+-} .
+\]
+\end{ex}
+
+We tested~\eqref{eq:sectors} by exact diagonalisation on random models with one electric and one magnetic symmetry ($N=2,3$, up to six sites): $2\,244$ cases with no excess above rounding error. With one clock term of the wrong sign it failed in $356$ cases. Figure~\ref{fig:xy} shows the $XZ$ model on complete graphs and Figure~\ref{fig:scatter} the random models. On an open chain the excess of the $XZ$ model vanishes to rounding error, so the inequality is attained.
+
+\input{figs/sector}
+
+\subsection{Two excitations of one type}
+For two charges the comparison can be made as well, and it goes the other way.
+
+\begin{prop}\label{prop:same}
+Let $\alpha$ and $\alpha'$ be characters of $P$.
+\begin{itemize}
+\item[(a)] For every $N$,
+\[
+\min\big\{E(\alpha\alpha',1),\,E(\alpha\bar\alpha',1)\big\}+E(1,1)\le E(\alpha,1)+E(\alpha',1).
+\]
+\item[(b)] Call $H$ of Potts type if it is $-\sum_uJ_u\sum_{k=1}^{N-1}X^{ku}-\sum_vK_v\sum_{k=1}^{N-1}Z^{kv}$ with $J_u,K_v\ge0$; for $N=2$ and $N=3$ every $H$ of the form~\eqref{eq:H} is. For such $H$,
+\[
+E(\alpha\alpha',1)+E(1,1)\le E(\alpha,1)+E(\alpha',1).
+\]
+\end{itemize}
+The same holds for magnetic labels.
+\end{prop}
+
+So for $N=2$ and $N=3$ two charges never cost more together than apart, at any couplings, while a charge and a flux never cost less. For $N=2$ the inequality for two charges is what Griffiths' second inequality~\cite{Gri67} gives at once; we record it for comparison.
+
+\begin{proof}
+A Fourier transform at every site exchanges clock and shift operators, so it is enough to treat electric labels. As in the proof of Theorem~\ref{thm:sectors} we may take the ground state $\Omega$ to be unique; the terms added there can be chosen of Potts type. Let $A$ and $A'$ be the sets of $a$ for which $Z^a$ maps the electric label $1$ to $\alpha$ and to $\alpha'$, and $B_1$ the set of $b$ for which $X^b$ leaves the magnetic label $1$ unchanged. Let $\Psi$ be a lowest state of $(\alpha,1)$. Some $Z^aX^b\Omega$ with $a\in A$, $b\in B_1$ has a nonzero component along $\Psi$. By~\eqref{eq:main} and $G(X^b;\tau)\le1$ this gives, for some $c>0$,
+\begin{equation}\label{eq:low}
+c\,e^{-\tau(E(\alpha,1)-E(1,1))}\le\sum_{a\in A}G(Z^a;\tau),
+\end{equation}
+and the same holds for $\alpha'$. In the representation of Section~\ref{sec:proof} with $b=0$ one has $G(Z^a)=\lim\langle e^{i\chi_a}\rangle$, where $\chi_a$ is the character called $\chi$ there, and $\chi_{a+a'}=\chi_a+\chi_{a'}$.
+
+(a) Ginibre's inequality~\cite{Gin70} is $\langle\cos\chi\cos\chi'\rangle\ge\langle\cos\chi\rangle\langle\cos\chi'\rangle$. It gives
+\[
+\tfrac12\big(G(Z^{a+a'};\tau)+G(Z^{a-a'};\tau)\big)\ge G(Z^a;\tau)\,G(Z^{a'};\tau).
+\]
+Sum over $a\in A$, $a'\in A'$, use~\eqref{eq:low} twice and the fact that $Z^{a\pm a'}\Omega$ lies in the sector with electric label $\alpha\alpha'$ or $\alpha\bar\alpha'$, and let $\tau\to\infty$.
+
+(b)\phantomsection\label{nt:rc} For $H$ of Potts type take in the representation of Section~\ref{sec:proof} the weights $w(0)=1$ and $w(n)=\delta J_u$ for $n\ne0$. Then every factor is a constant times $1+t_r1[\chi_r(\theta)=0]$ with $t_r\ge0$, or, for the condition $s_M=s_0$, a limit of such factors as $t_r\to\infty$, where $r$ runs through a finite set $R$ and the $\chi_r$ are characters. Expand the product, as Fortuin and Kasteleyn do~\cite{FK72}. The term of $S\subset R$ asks that $\chi_r(\theta)=0$ for $r\in S$. Let $\langle S\rangle$ be the group of characters generated by these $\chi_r$. The $\theta$ which satisfy the conditions number $\Theta/|\langle S\rangle|$, where $\Theta$ is the number of all $\theta$, and the average of $e^{i\chi}$ over them is $1$ if $\chi\in\langle S\rangle$ and $0$ otherwise. Hence $\langle e^{i\chi}\rangle=\nu\big(\{S:\chi\in\langle S\rangle\}\big)$, where $\nu$ is the probability on the subsets of $R$ with $\nu(S)$ proportional to $\prod_{r\in S}t_r/|\langle S\rangle|$. Since $\langle S\cup S'\rangle=\langle S\rangle\langle S'\rangle$ and $\langle S\cap S'\rangle\subset\langle S\rangle\cap\langle S'\rangle$, we have $|\langle S\cup S'\rangle|\,|\langle S\cap S'\rangle|\le|\langle S\rangle|\,|\langle S'\rangle|$, and so
+\[
+\nu(S\cup S')\,\nu(S\cap S')\ge\nu(S)\,\nu(S').
+\]
+This is the condition of Fortuin, Kasteleyn and Ginibre~\cite{FKG71}, under which increasing events are positively correlated. The events $\{\chi\in\langle S\rangle\}$ are increasing, and $\chi,\chi'\in\langle S\rangle$ implies $\chi+\chi'\in\langle S\rangle$. Therefore $G(Z^{a+a'};\tau)\ge G(Z^a;\tau)\,G(Z^{a'};\tau)$. Sum over $a$ and $a'$ and proceed as in (a).
+\end{proof}
+
+The minimum in (a) cannot be dropped for $N\ge5$. On one site let $H=-X-X^*$. Then $Z^a\Omega$ is an eigenvector with $E-E_0=2-2\cos(2\pi a/N)$, and $2-2\cos(4\pi/N)>2\,\big(2-2\cos(2\pi/N)\big)$ when $N\ge5$: two units of charge cost more than two single ones.
+
+\subsection{Gauss law}
+In a gauge theory one often keeps only states which satisfy a Gauss law. The trace in~\eqref{eq:G} then carries the projector onto these states. The projector is an average of shift operators with equal weights, which is one more shift variable with $L=0$ in the representation, so Theorem~\ref{thm:main} holds as it stands for gauge-invariant $Z^a$ (Figure~\ref{fig:gauss}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.1]
+\draw[step=1,black!25] (0,0) grid (4,3);
+\fill (2,1) circle (3.5pt);
+\draw[very thick] (1,1) -- (3,1); \draw[very thick] (2,0) -- (2,2);
+\foreach \x/\y in {1.5/1,2.5/1,2/0.5,2/1.5} {\node[draw,fill=white,circle,inner sep=1.4pt,font=\tiny] at (\x,\y) {$X$};}
+\node[right] at (4.4,1.6) {\footnotesize one gauge transformation: the shifts};
+\node[right] at (4.4,1.1) {\footnotesize on the links at a site (and on its matter);};
+\node[right] at (4.4,0.6) {\footnotesize the projector averages over all of them};
+\end{tikzpicture}
+\caption{A Gauss law in the representation. The projector is one more family of shift variables, all with the same weight.}\label{fig:gauss}
+\end{figure}
+
+\subsection{Models}
+The form~\eqref{eq:H} covers (Figure~\ref{fig:models} shows typical terms), with any non-negative strengths:
+\begin{itemize}
+\item the toric code in any dimension in a field along $x$ and $z$, which is also the $\Z_2$ gauge--Higgs model studied by Fradkin and Shenker~\cite{FS79}, with the order and disorder operators of Fradkin and Susskind~\cite{FS78};
+\item the $\Z_N$ lattice gauge theory with Higgs matter in the Hamiltonian form of Kogut and Susskind~\cite{KS75};
+\item the X-cube model~\cite{VHF16}, Haah's cubic code~\cite{Haah11}, colour codes, and every CSS code, in such fields, where $e$ and $m$ stand for the two types of syndromes;
+\item quantum Ising and clock models, where $Z^a$ are order operators, $X^b$ disorder operators, and their products carry the fermion or parafermion correlators~\cite{FK80,FS78}.
+\end{itemize}
+In the three-dimensional toric code $m$ is a loop, and Theorem~\ref{thm:main} compares a charge and a flux loop. In the fracton models it compares the two types of syndromes. The sector statement applies to each of these once the fields are switched off on the walls which define the symmetries, as in Example~\ref{ex:walls}. For $N=2$ the signs of the $\sigma^z$ fields may be reversed on any set of sites which meets every product of two or more clock operators in $H$ an even number of times, and likewise for the $\sigma^x$ fields.
+Figures~\ref{fig:loop} and~\ref{fig:ising} show two of these cases.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.0]
+\draw[black!35] (0,0) rectangle (3,3); \draw[black!35] (1.2,1.2) rectangle (4.2,4.2);
+\foreach \a/\b in {0/0,3/0,0/3,3/3} \draw[black!35] (\a,\b) -- ++(1.2,1.2);
+\draw[very thick] (0,1.6) -- (1.3,1.6); \fill (1.3,1.6) circle (4pt) node[below] {$e$};
+\draw[very thick,dashed] (2.6,2.3) ellipse (0.9 and 0.55); \node at (3.9,2.3) {$m$};
+\end{tikzpicture}
+\caption{In three dimensions the charge is a point and the flux a loop. Theorem~\ref{thm:main} bounds the correlator of the two together by the product.}\label{fig:loop}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.8]
+\foreach \y/\n in {2/order,1/disorder,0/both} {\draw[black!40] (0,\y) -- (8,\y); \foreach \x in {0,1,...,8} \fill[black!40] (\x,\y) circle (1.8pt); \node[left] at (-0.3,\y) {\n};}
+\node[draw,circle,fill=black,inner sep=2.6pt] at (4,2) {};
+\foreach \x in {0,1,...,4} \node[draw,fill=white,inner sep=2.2pt] at (\x,1) {};
+\foreach \x in {0,1,...,3} \node[draw,fill=white,inner sep=2.2pt] at (\x,0) {};
+\node[draw,diamond,fill=black!50,inner sep=2.2pt] at (4,0) {};
+\node[right] at (8.3,2) {$\sigma^z_i$};
+\node[right] at (8.3,1) {$\prod_{j\le i}\sigma^x_j$};
+\node[right] at (8.3,0) {fermion};
+\end{tikzpicture}
+\caption{The quantum Ising chain. The order operator, the disorder operator of Kadanoff and Ceva~\cite{KC71} and of Fradkin and Susskind~\cite{FS78}, and their product, the lattice fermion. The theorem bounds the fermion correlator by the product of the other two.}\label{fig:ising}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.9]
+\begin{scope}
+\draw[step=1,black!30] (0,0) grid (2,2);
+\draw[very thick] (0.5,1) -- (1.5,1); \draw[very thick] (1,0.5) -- (1,1.5);
+\node at (1,-0.6) {toric code};
+\end{scope}
+\begin{scope}[xshift=4cm]
+\draw (0,0) rectangle (1.6,1.6); \draw (0.6,0.6) rectangle (2.2,2.2);
+\foreach \a/\b in {0/0,1.6/0,0/1.6,1.6/1.6} \draw (\a,\b) -- ++(0.6,0.6);
+\foreach \p in {(0.8,0),(0.8,1.6),(1.4,0.6),(1.4,2.2),(0,0.8),(1.6,0.8),(0.6,1.4),(2.2,1.4),(0.3,0.3),(1.9,0.3),(0.3,1.9),(1.9,1.9)} \fill \p circle (2.4pt);
+\node at (1.1,-0.6) {X-cube};
+\end{scope}
+\begin{scope}[xshift=8cm]
+\draw (0,0) rectangle (1.6,1.6); \draw (0.6,0.6) rectangle (2.2,2.2);
+\foreach \a/\b in {0/0,1.6/0,0/1.6,1.6/1.6} \draw (\a,\b) -- ++(0.6,0.6);
+\node[font=\tiny,fill=white] at (0,0) {$II$}; \node[font=\tiny,fill=white] at (1.6,0) {$ZI$}; \node[font=\tiny,fill=white] at (0,1.6) {$ZI$};
+\node[font=\tiny,fill=white] at (0.6,0.6) {$ZI$}; \node[font=\tiny,fill=white] at (2.2,2.2) {$ZZ$}; \node[font=\tiny,fill=white] at (2.2,0.6) {$IZ$};
+\node[font=\tiny,fill=white] at (0.6,2.2) {$IZ$}; \node[font=\tiny,fill=white] at (1.6,1.6) {$IZ$};
+\node at (1.1,-0.6) {Haah's code};
+\end{scope}
+\end{tikzpicture}
+\caption{Three kinds of clock term. The theorem uses only that each term is a product of clock operators, or of shifts, with a coefficient of one sign.}\label{fig:models}
+\end{figure}
+
+\section{Numbers}\label{sec:numbers}
+
+\phantomsection\label{nt:fields}We computed the correlators exactly for the surface code of distance $3$ on $13$ qubits (Figure~\ref{fig:surface}) with
+\[
+H=\sum_{\text{checks }S}\frac{1-S}2-h\sum_i\sigma^x_i-g\sum_i\sigma^z_i-k\sum_i\sigma^y_i ,
+\]
+where one $\sigma^z$ on the boundary creates a single charge and one $\sigma^x$ a single flux. For $k=0$ the model is of the form~\eqref{eq:H}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.85]
+\foreach \r in {0,...,4} \foreach \c in {0,...,4} {\pgfmathtruncatemacro{\s}{mod(\r+\c,2)} \ifnum\s=0 \fill (\c,4-\r) circle (2.6pt); \fi}
+\foreach \r in {0,2,4} \foreach \c in {1,3} \node[draw,circle,inner sep=1.6pt,font=\tiny] at (\c,4-\r) {$A$};
+\foreach \r in {1,3} \foreach \c in {0,2,4} \node[draw,inner sep=2pt,font=\tiny] at (\c,4-\r) {$B$};
+\draw[very thick] (0,2) -- (1,2) node[pos=0,left] {$\sigma^z$};
+\draw[very thick,dashed] (2,4) -- (2,3) node[pos=0,above] {$\sigma^x$};
+\end{tikzpicture}
+\caption{Dots are qubits, $A$ marks products of $\sigma^x$ and $B$ products of $\sigma^z$ over the neighbouring qubits. The marked $\sigma^z$ excites one $A$ check and the marked $\sigma^x$ one $B$ check.}\label{fig:surface}
+\end{figure}
+
+\input{figs/data}
+
+Figure~\ref{fig:curves} shows the four correlators at one choice of fields, Figures~\ref{fig:ratio} and~\ref{fig:far} \phantomsection\label{nt:ge}the ratio $G_{em}/(G_eG_m)$ for short and long strings $a$, $b$, where $G_e$, $G_m$
+and $G_{em}$ are the correlators of $Z^a$, $X^b$ and $Z^aX^b$, and Figure~\ref{fig:map} the ratio over a grid of $81$ pairs of fields. For $k=0$ the ratio never exceeds $1$ in any run. A component along $\sigma^y$ breaks the inequality (Figure~\ref{fig:yfield}; Figure~\ref{fig:why} shows the mechanism), so the sign condition is needed. We also tested~\eqref{eq:main} on random Hamiltonians of the form~\eqref{eq:H} with random supports on up to five sites: $16\,360$ cases for $N=2$ at zero temperature, $6\,300$ at positive temperature and about $2\,900$ for $N=3,\dots,6$, with no excess above rounding error, while random models with one added $\sigma^y$ term violated it in about a third of the cases.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.85]
+\begin{scope}
+\draw[step=1,black!25] (0,0) grid (4,3);
+\fill (1,1) circle (4pt); \node[draw,fill=white,inner sep=2.6pt] at (2.5,1.5) {};
+\draw[-Latex,thick] (1,1) -- (2,1); \draw[-Latex,thick] (2.5,1.5) -- (2.5,2.5);
+\node at (2,-0.6) {$x,z$ fields: one at a time};
+\end{scope}
+\begin{scope}[xshift=7cm]
+\draw[step=1,black!25] (0,0) grid (4,3);
+\fill (1,1) circle (4pt); \node[draw,fill=white,inner sep=2.6pt] at (1.5,1.5) {};
+\draw[-Latex,very thick] (1.55,1.2) -- (2.45,2.1);
+\node at (2,-0.6) {$y$ field: both at once};
+\end{scope}
+\end{tikzpicture}
+\caption{Why a $\sigma^y$ field is different. A $\sigma^x$ or $\sigma^z$ moves one anyon; a $\sigma^y$ moves an adjacent charge and flux together, so the pair is mobile as a unit and can lower its energy below that of its parts.}\label{fig:why}
+\end{figure}
+
+\input{figs/chain}
+
+The same bound applies to order and disorder operators on chains. Figure~\ref{fig:ising-data} shows the Ising fermion and Figure~\ref{fig:clock-data} the three-state parafermion correlator, each divided by the product of order and disorder correlators, with and without a longitudinal field.
+
+\subsection{Random models}\label{sec:random}
+
+We also diagonalised small models of the form~\eqref{eq:H} with couplings drawn at random. In Figures~\ref{fig:r2}--\ref{fig:ry} these are clock models with $N=2,3,5$ on five, four and three sites, in which each shift and each clock term touches one or two sites. Figures~\ref{fig:rsector} and~\ref{fig:rlevels} use $N=2$ on six sites and Figure~\ref{fig:rneg} uses $N=2$ on four sites, with terms touching any number of sites. Figures~\ref{fig:r2}--\ref{fig:rfactor} test Theorem~\ref{thm:main}, Figure~\ref{fig:rentry} tests Theorem~\ref{thm:entry}, and Figures~\ref{fig:rsector} and~\ref{fig:rlevels} test Theorem~\ref{thm:sectors}. Every case agrees with the theorems up to rounding errors of order $10^{-14}$ or smaller. Figures~\ref{fig:ry} and~\ref{fig:rneg} show that the form of the Hamiltonian matters: with a field along $y$, or with shift couplings of either sign, the inequality~\eqref{eq:main} fails in part of the cases. These computations illustrate the statements and are not used in any proof.
+
+\input{figs/random}
+
+\clearpage
+
+\section{What an experiment would see}\label{sec:experiment}
+
+The correlator~\eqref{eq:G} at imaginary times is measured directly by quantum Monte Carlo, for example with the continuous-time method of~\cite{ParaToric}, and the inequality can be used as a check of such a code at any coupling. In a quantum simulator of the toric code one can measure sector energies. Switch the fields off on two walls as in Example~\ref{ex:walls}, prepare the lowest state of each of the four sectors, and compare the energies: \eqref{eq:sectors} must hold. A violation is a sign that the device has a coupling outside the form~\eqref{eq:H}, for instance a field component along $y$ produced by a phase error in the drive. Exact solvability is not needed, only the signs. The same test can be read from absorption spectra when the string operators have no ground-state expectation: drive with $Z^a$, with $X^b$ and with their product,\phantomsection\label{nt:delta} and call $\Delta_e$, $\Delta_m$ and $\Delta_{em}$ the lowest frequencies of absorption; then $\Delta_{em}\ge\Delta_e+\Delta_m$ (Figure~\ref{fig:experiment}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.85,>=Latex]
+\foreach \x/\t in {0/electric $Z^a$,4.6/magnetic $X^b$,9.2/both $Z^aX^b$} {
+\draw[->] (\x,0) -- (\x+3.6,0) node[below left] {\footnotesize$\omega$};
+\draw[->] (\x,0) -- (\x,2.3);
+\node at (\x+1.8,-0.9) {\t};}
+\draw[thick] (0,0.02) -- (0.8,0.02) .. controls (1.1,1.9) and (1.6,1.2) .. (3.2,0.15);
+\draw[thick] (4.6,0.02) -- (5.7,0.02) .. controls (6.0,1.7) and (6.5,1.1) .. (7.8,0.15);
+\draw[thick] (9.2,0.02) -- (11.1,0.02) .. controls (11.5,1.5) and (11.9,0.9) .. (12.6,0.2);
+\draw[dashed] (11.1,0) -- (11.1,2) node[above] {\footnotesize$\Delta_e+\Delta_m$};
+\end{tikzpicture}
+\caption{The three absorption spectra of the proposed measurement (a sketch, not data). When $Z^a$ and $X^b$ change the sector, and the fields are along $x$ and $z$, the third spectrum is empty below $\Delta_e+\Delta_m$.}\label{fig:experiment}
+\end{figure}
+
+\section{Open problems}\label{sec:open}
+
+\begin{enumerate}
+\item Is there a version for non-abelian quantum doubles? Lemma~\ref{lem:twist} needs the twist to be a phase; for a non-abelian flux it is a matrix, and the traces are no longer partition functions of one ferromagnet.
+\item Can bound states at nonzero total momentum be excluded? Theorem~\ref{thm:entry} dominates the propagator of the pair by that of two free particles with non-negative matrix elements. The Fourier transform of such a domination at momentum $k$ is bounded by its value at momentum zero, not at momentum $k$, so the proof sees only the bottom of the whole band.
+\item For a finite string in the infinite volume, can the constant $G(Z^a)G(X^b)/G(Z^aX^b)$ at a fixed imaginary time be bounded uniformly in the length of the strings? This would turn Theorem~\ref{thm:main} into an inequality between the energies of isolated charges and fluxes in the deconfined phase. The theorem gives the bound in one direction only, and the other needs a cluster expansion.
+\item Does the inequality hold in some form for real-time spectral weights, not only for their supports? Lemma~\ref{lem:twist} uses positivity of the weight on the whole time slab; at real times the weight oscillates and the duplication gives no square.
+\item \phantomsection\label{nt:bn}Barata and Nill define an energy $\epsilon(q)$ for the dyonic sectors of the Euclidean $\Z_N$ Higgs
+model and say that they have not tried to confirm the natural conjecture $\epsilon(q)>0$ for $q\ne0$~\cite{BN98}.
+Lemma~\ref{lem:twist} bounds their dyonic correlator by an electric times a vortex correlator. To finish one has to
+show that the normalisation of their charged states factorises in the same way, which we have not done.
+\item Is the minimum in Proposition~\ref{prop:same}(a) needed when $N=4$, or when $N\ge4$ and $H$ is close to Potts type? For $N=4$ we found no random ferromagnet with $\langle\cos(\chi+\chi')\rangle<\langle\cos\chi\rangle\langle\cos\chi'\rangle$ in $18\,000$ trials, but the argument of part (b) does not apply, because the weight $e^{c\cos\chi}$ is then not a positive combination of the indicators of subgroups.
+\item Can the sign condition be replaced by the weaker condition that $H$ has no sign problem in some local basis which is not the clock basis? The first step of the proof uses that $X^b$ preserves the form of the Hamiltonian and only changes phases; in another basis it does not.
+\end{enumerate}
+
+\section*{Code and data availability}
+\begin{sloppypar}
+The programs \texttt{surface\_fields.py}, \texttt{fill\_map.py}, \texttt{chain\_fields.py}, \texttt{make\_data\_figs.py} and \texttt{ineq\_test.py}, \texttt{ineq\_test2.py}, \texttt{ineq\_test3.py}, \texttt{ineq\_offdiag.py}, \texttt{ineq\_sector.py}, \texttt{make\_sector\_figs.py}, \texttt{random\_models.py}, \texttt{two\_charges.py}, distributed with the source and placed in the folder \texttt{code}, produce every number and data figure. They need only NumPy and SciPy. They are also at
+\url{https://github.com/yspennstate/electric-and-magnetic-sectors-do-not-bind}.
+\end{sloppypar}
+
+\begin{sloppypar}
+Math Brain, a shared record of claims and proofs,
+is at \url{https://github.com/yspennstate/math-brain-public}, and
+the Math Brain research atlas is at \url{https://yspennstate.github.io/math-brain/}.
+\end{sloppypar}
+
+\section*{Acknowledgments}
+This work was done with AI agents, Claude (Anthropic), connected to Math Brain~\cite{MathBrainRepo}, a research memory
+that Claude and Codex (OpenAI) agents have built, and working inside the Brain framework~\cite{BrainFramework}; see
+also the Math Brain paper~\cite{MathBrainPaper}.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711) and by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning. It was also supported by Convex Nexus Capital, by the Israel Science Foundation (grants 2258/19 and 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role there. This entity is included in the funding declaration above.
+
+\begingroup\large
+\section*{Declaration of generative AI and AI-assisted technologies}
+\endgroup
+This paper is part of a broader research project on AI proving mathematical problems. Agents running Claude Sonnet 5.6 (Anthropic) produced the statements, proofs, computations and text of this paper under the author's direction. The correlation inequalities used go back to Griffiths~\cite{Gri67}, Kelly and Sherman~\cite{KS68}
+and Ginibre~\cite{Gin70}, and the inequalities for rotators to Messager, Miracle-Sol\'e and Pfister~\cite{MMP78}. Separate Claude agents reviewed the statements and proofs and reran the counts. No person has checked the proofs line by line. The author directed the work and decides on its dissemination. The author takes full responsibility for the content of the paper.
+
+\begin{thebibliography}{99}
+\bibitem{BN98} J.~C.~A.~Barata and F.~Nill, \emph{Dyonic sectors and intertwiner connections in $2+1$-dimensional lattice $\Z_N$-Higgs models}, Comm. Math. Phys. \textbf{191} (1998), 409--466. arXiv:hep-th/9612007.
+\bibitem{FK72} C.~M.~Fortuin and P.~W.~Kasteleyn, \emph{On the random-cluster model. I. Introduction and relation to other models}, Physica \textbf{57} (1972), 536--564.
+\bibitem{FKG71} C.~M.~Fortuin, P.~W.~Kasteleyn and J.~Ginibre, \emph{Correlation inequalities on some partially ordered sets}, Comm. Math. Phys. \textbf{22} (1971), 89--103.
+\bibitem{FK80} E.~Fradkin and L.~P.~Kadanoff, \emph{Disorder variables and para-fermions in two-dimensional statistical mechanics}, Nucl. Phys. B \textbf{170} (1980), 1--15.
+\bibitem{FS78} E.~Fradkin and L.~Susskind, \emph{Order and disorder in gauge systems and magnets}, Phys. Rev. D \textbf{17} (1978), 2637--2658.
+\bibitem{FS79} E.~Fradkin and S.~H.~Shenker, \emph{Phase diagrams of lattice gauge theories with Higgs fields}, Phys. Rev. D \textbf{19} (1979), 3682--3697.
+\bibitem{Gin70} J.~Ginibre, \emph{General formulation of Griffiths' inequalities}, Comm. Math. Phys. \textbf{16} (1970), 310--328.
+\bibitem{Gri67} R.~B.~Griffiths, \emph{Correlations in Ising ferromagnets. I}, J. Math. Phys. \textbf{8} (1967), 478--483.
+\bibitem{Haah11} J.~Haah, \emph{Local stabilizer codes in three dimensions without string logical operators}, Phys. Rev. A \textbf{83} (2011), 042330.
+\bibitem{KC71} L.~P.~Kadanoff and H.~Ceva, \emph{Determination of an operator algebra for the two-dimensional Ising model}, Phys. Rev. B \textbf{3} (1971), 3918--3939.
+\bibitem{Kit03} A.~Yu.~Kitaev, \emph{Fault-tolerant quantum computation by anyons}, Ann. Physics \textbf{303} (2003), 2--30.
+\bibitem{KS68} D.~G.~Kelly and S.~Sherman, \emph{General Griffiths' inequalities on correlations in Ising ferromagnets}, J. Math. Phys. \textbf{9} (1968), 466--484.
+\bibitem{KS75} J.~Kogut and L.~Susskind, \emph{Hamiltonian formulation of Wilson's lattice gauge theories}, Phys. Rev. D \textbf{11} (1975), 395--408.
+\bibitem{MMP78} A.~Messager, S.~Miracle-Sol\'e and C.~Pfister, \emph{Correlation inequalities and uniqueness of the equilibrium state for the plane rotator ferromagnetic model}, Comm. Math. Phys. \textbf{58} (1978), 19--29.
+\bibitem{ParaToric} S.~M.~Linsel and L.~Pollet, \emph{ParaToric 1.0: continuous-time quantum Monte Carlo for the toric code in a parallel field}, SciPost Phys. Codebases \textbf{75} (2026). arXiv:2510.14781.
+\bibitem{Sim76} B.~Simon, \emph{Universal diamagnetism of spinless Bose systems}, Phys. Rev. Lett. \textbf{36} (1976), 1083--1084.
+\bibitem{Spe74} T.~Spencer, \emph{The absence of even bound states for $\lambda(\varphi^4)_2$}, Comm. Math. Phys. \textbf{39} (1974), 77--79.
+\bibitem{VHF16} S.~Vijay, J.~Haah and L.~Fu, \emph{Fracton topological order, generalized lattice gauge theory, and duality}, Phys. Rev. B \textbf{94} (2016), 235157.
+\bibitem{VTSD09} J.~Vidal, R.~Thomale, K.~P.~Schmidt and S.~Dusuel, \emph{Self-duality and bound states of the toric code model in a transverse field}, Phys. Rev. B \textbf{80} (2009), 081104(R). arXiv:0902.3547.
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math research brain}, public description of the method, 2026. \url{https://github.com/yspennstate/math-brain-public}
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, 2026. \url{https://doi.org/10.5281/zenodo.24156239}, \url{https://github.com/yspennstate/math-brain-shared-auditable-memory}
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public description of the method, 2026. \url{https://github.com/yspennstate/brain-framework-public}
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}\phantomsection\label{app:notation}
+\pdflinkmargin=0pt
+\renewcommand{\arraystretch}{1.55}\setlength{\tabcolsep}{9pt}
+\begin{longtable}{@{}p{.22\textwidth}p{.40\textwidth}p{.13\textwidth}p{.10\textwidth}@{}}
+\toprule
+symbol & meaning & first in & page\\
+\midrule
+\endhead
+$\Lambda$, $N$ & set of sites; order of the clock & \S\ref{sec:setting} & \pageref{nt:set}\\
+$X_i$, $Z_i$, $\omega$ & shift and clock of site $i$; $e^{2\pi i/N}$ & \S\ref{sec:setting} & \pageref{nt:clock}\\
+$X^u$, $Z^u$ & products with exponents $u\in\Z_N^\Lambda$ & \S\ref{sec:setting} & \pageref{nt:xu}\\
+$a$, $b$ & charge and flux exponents & \S\ref{sec:setting} & \pageref{eq:main}\\
+$H$, $J_u$, $K_v$, $u\in U$, $v\in V$ & Hamiltonian, non-negative couplings, supports & \S\ref{sec:setting} & \pageref{eq:H}\\
+$G_\beta(O;\tau)$, $G$ & imaginary-time correlator; its value at $\beta=\infty$ & \S\ref{sec:setting} & \pageref{eq:G}\\
+$\beta$, $\tau$ & inverse temperature, imaginary time & \S\ref{sec:setting} & \pageref{eq:G}\\
+$\Omega$, $E_0$ & ground state and its energy & \S\ref{sec:setting} & \pageref{nt:gs}\\
+$H_b$ & the Hamiltonian twisted by the flux $b$ & \S\ref{sec:proof} & \pageref{nt:zb}\\
+$\mathsf Z_b$, $\mathsf W_b$ & trace with the twist; with the charge insertions & \S\ref{sec:proof} & \pageref{nt:zb}\\
+$\chi$, $\chi_\alpha$, $c_\alpha$, $\beta_\alpha$ & characters, couplings and phases of the ferromagnet & \S\ref{sec:proof} & \pageref{eq:ferro}\\
+$\T$ & the circle & \S\ref{sec:proof} & \pageref{lem:twist}\\
+$P$, $Q$; $p$, $q$ & groups of symmetries $X^p$ and $Z^q$ & \S\ref{sec:consequences} & \pageref{nt:pq}\\
+$\alpha$, $\mu$ & electric and magnetic labels of a sector & \S\ref{sec:consequences} & \pageref{nt:lab}\\
+$E(\alpha,\mu)$ & lowest energy of a sector & \S\ref{sec:consequences} & \pageref{nt:emu}\\
+$\Delta_e$, $\Delta_m$, $\Delta_{em}$ & lowest absorption frequencies & \S\ref{sec:experiment} & \pageref{nt:delta}\\
+$g$, $h$, $k$ & fields along $z$, $x$ and $y$ & \S\ref{sec:numbers} & \pageref{nt:fields}\\
+$\Tr$ & trace & \S\ref{sec:setting} & \pageref{nt:gs}\\
+$J$, $K$, $\theta$, $\rho$; $c$, $s$ & one qubit: the two couplings, their angle, the decay factor; $\cos\theta$, $\sin\theta$ & \S\ref{sec:setting} & \pageref{ex:qubit}\\
+$M$, $\delta$, $s_t$, $n_{u,t}$ & number and width of time slices, configuration and shifts in a slice & \S\ref{sec:proof} & \pageref{nt:slices}\\
+$\theta$, $\psi$, $\langle\cdot\rangle_\beta$ & angles, a phase, the twisted expectation & \S\ref{sec:proof} & \pageref{lem:twist}\\
+$A$, $B$ & exponents which lead to the two single sectors & \S\ref{sec:consequences} & \pageref{nt:ab}\\
+$\alpha'$, $A'$, $B_1$ & second electric label, its exponents, exponents which keep the magnetic label & \S\ref{sec:consequences} & \pageref{prop:same}\\
+$R$, $t_r$, $\chi_r$, $\langle S\rangle$, $\nu$, $\Theta$ & factors of a Potts weight, their strengths and characters, the group they generate, the measure on sets of factors, the number of configurations & \S\ref{sec:consequences} & \pageref{nt:rc}\\
+$E_{\pm\pm}$ & lowest energies of the four sectors of the $XZ$ model & \S\ref{sec:consequences} & \pageref{ex:xz}\\
+$G_e$, $G_m$, $G_{em}$ & correlators of the charge, the flux and the pair & \S\ref{sec:numbers} & \pageref{nt:ge}\\
+$\sigma^x$, $\sigma^y$, $\sigma^z$ & Pauli matrices & \S\ref{sec:setting}, \S\ref{sec:numbers} & \pageref{ex:qubit}, \pageref{nt:fields}\\
+$L$, $w(n)$ & weight which stands for a shift term in one slice & \S\ref{sec:proof} & \pageref{nt:slices}\\
+$C$ & a positive constant which does not depend on $b$ & \S\ref{sec:proof} & \pageref{eq:ferro}\\
+$x$, $y$; $\kappa$ & sum and difference variables; strength of the auxiliary terms & \S\ref{sec:proof} & \pageref{nt:dup}\\
+$\Psi$ & a lowest state of a sector & \S\ref{sec:consequences} & \pageref{nt:ab}\\
+$\varepsilon$, $\Gamma$ & coefficients of the added terms & \S\ref{sec:consequences} & \pageref{nt:add}\\
+$\epsilon(q)$ & energy of a dyonic sector in~\cite{BN98} & \S\ref{sec:open} & \pageref{nt:bn}\\
+\bottomrule
+\end{longtable}
+
+\end{document}
